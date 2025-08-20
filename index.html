@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InfoFinder</title>
+  <style>
+    body{
+      margin:0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:#f9fafb;
+      color:#111827;
+    }
+    header{
+      padding:20px;
+      text-align:center;
+      background:#2563eb;
+      color:white;
+    }
+    header h1{margin:0;font-size:1.6rem}
+    main{max-width:720px;margin:20px auto;padding:20px;background:white;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+    label{display:block;font-size:14px;margin-bottom:6px;font-weight:600;color:#374151}
+    input,select{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:12px;font-size:14px}
+    button{padding:10px 16px;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600}
+    .primary{background:#2563eb;color:white}
+    .primary:hover{background:#1e4ed8}
+    .secondary{background:#f3f4f6;color:#111827}
+    .secondary:hover{background:#e5e7eb}
+    .result{margin-top:20px}
+    .result a{display:block;padding:10px;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:8px;text-decoration:none;color:#2563eb;font-weight:500;word-break:break-word}
+    .result a:hover{background:#f9fafb}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🔎 InfoFinder</h1>
+    <p style="margin:4px 0 0;font-size:14px">Cari informasi penting dengan cepat</p>
+  </header>
+
+  <main>
+    <label for="topic">Topik</label>
+    <input id="topic" placeholder="contoh: beasiswa kemdikbud 2025" />
+
+    <label for="lang">Bahasa</label>
+    <select id="lang">
+      <option value="id" selected>Indonesia</option>
+      <option value="en">English</option>
+    </select>
+
+    <label for="time">Rentang Waktu</label>
+    <select id="time">
+      <option value="">Kapan saja</option>
+      <option value="qdr:d">24 jam terakhir</option>
+      <option value="qdr:w">7 hari terakhir</option>
+      <option value="qdr:m">30 hari terakhir</option>
+      <option value="qdr:y">1 tahun terakhir</option>
+    </select>
+
+    <button class="primary" id="searchBtn">Cari</button>
+    <button class="secondary" id="resetBtn">Reset</button>
+
+    <div class="result" id="results"></div>
+  </main>
+
+  <script>
+    const sources = [
+      {name:'Google', build:(q)=>`https://www.google.com/search?q=${q}`},
+      {name:'Google News', build:(q)=>`https://www.google.com/search?tbm=nws&q=${q}`},
+      {name:'Scholar', build:(q)=>`https://scholar.google.com/scholar?q=${q}`},
+      {name:'YouTube', build:(q)=>`https://www.youtube.com/results?search_query=${q}`},
+      {name:'Gov .go.id', build:(q)=>`https://www.google.com/search?q=site:.go.id+${q}`}
+    ];
+
+    const topicEl=document.getElementById('topic');
+    const langEl=document.getElementById('lang');
+    const timeEl=document.getElementById('time');
+    const results=document.getElementById('results');
+
+    function buildQuery(){
+      let q=topicEl.value.trim();
+      if(langEl.value) q+=` lr=lang_${langEl.value}`;
+      if(timeEl.value) q+=` tbs=${timeEl.value}`;
+      return encodeURIComponent(q);
+    }
+
+    document.getElementById('searchBtn').onclick=()=>{
+      const q=buildQuery();
+      results.innerHTML='';
+      sources.forEach(src=>{
+        const a=document.createElement('a');
+        a.href=src.build(q);
+        a.target='_blank';
+        a.textContent=`${src.name}: ${src.build(q)}`;
+        results.appendChild(a);
+      });
+    };
+
+    document.getElementById('resetBtn').onclick=()=>{
+      topicEl.value='';langEl.value='id';timeEl.value='';results.innerHTML='';
+    };
+  </script>
+</body>
+</html>
